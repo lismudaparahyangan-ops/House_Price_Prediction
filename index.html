@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>House Price Predictor</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gradient-to-br from-gray-50 to-blue-50 min-h-screen">
+    <div class="container mx-auto px-4 py-8">
+        <!-- Header -->
+        <div class="text-center mb-12">
+            <h1 class="text-4xl font-bold text-gray-800 mb-2">
+                <i class="fas fa-home text-blue-600"></i> House Price Predictor
+            </h1>
+            <p class="text-gray-600 max-w-2xl mx-auto">
+                Predict the market price of a house based on its features using machine learning
+            </p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <!-- Input Form -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                    <i class="fas fa-edit text-blue-500 mr-2"></i> Property Details
+                </h2>
+                
+                <form id="predictionForm" class="space-y-6">
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                        <!-- Area -->
+                        <div>
+                            <label for="area_sqft" class="block text-gray-700 font-medium mb-2">
+                                <i class="fas fa-ruler-combined text-blue-400"></i> Area (sqft)
+                            </label>
+                            <div class="relative">
+                                <input type="number" id="area_sqft" name="area_sqft" min="500" max="10000" 
+                                       value="2000" required
+                                       class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                                <div class="text-sm text-gray-500 mt-1">Range: 500 - 10,000 sqft</div>
+                            </div>
+                        </div>
+
+                        <!-- Bedrooms -->
+                        <div>
+                            <label for="bedrooms" class="block text-gray-700 font-medium mb-2">
+                                <i class="fas fa-bed text-green-400"></i> Bedrooms
+                            </label>
+                            <select id="bedrooms" name="bedrooms" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                                <option value="1">1 Bedroom</option>
+                                <option value="2">2 Bedrooms</option>
+                                <option value="3" selected>3 Bedrooms</option>
+                                <option value="4">4 Bedrooms</option>
+                                <option value="5">5 Bedrooms</option>
+                            </select>
+                        </div>
+
+                        <!-- Bathrooms -->
+                        <div>
+                            <label for="bathrooms" class="block text-gray-700 font-medium mb-2">
+                                <i class="fas fa-bath text-purple-400"></i> Bathrooms
+                            </label>
+                            <select id="bathrooms" name="bathrooms" required
+                                    class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                                <option value="1">1 Bathroom</option>
+                                <option value="2" selected>2 Bathrooms</option>
+                                <option value="3">3 Bathrooms</option>
+                                <option value="4">4 Bathrooms</option>
+                            </select>
+                        </div>
+
+                        <!-- Year Built -->
+                        <div>
+                            <label for="year_built" class="block text-gray-700 font-medium mb-2">
+                                <i class="fas fa-calendar-alt text-red-400"></i> Year Built
+                            </label>
+                            <input type="number" id="year_built" name="year_built" 
+                                   min="1900" max="2024" value="2010" required
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition">
+                        </div>
+
+                        <!-- Location Score -->
+                        <div>
+                            <label for="location_score" class="block text-gray-700 font-medium mb-2">
+                                <i class="fas fa-map-marker-alt text-yellow-500"></i> Location Score
+                            </label>
+                            <div class="flex items-center space-x-2">
+                                <input type="range" id="location_score" name="location_score" 
+                                       min="1" max="10" step="0.1" value="7.5"
+                                       class="flex-grow">
+                                <span id="scoreValue" class="font-bold text-blue-600 min-w-[40px]">7.5</span>
+                            </div>
+                            <div class="text-sm text-gray-500 mt-1">1 (Poor) to 10 (Excellent)</div>
+                        </div>
+
+                        <!-- Amenities -->
+                        <div class="md:col-span-2">
+                            <p class="text-gray-700 font-medium mb-3">
+                                <i class="fas fa-star text-orange-400"></i> Amenities
+                            </p>
+                            <div class="grid grid-cols-2 gap-4">
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="has_garage" name="has_garage" value="1" checked
+                                           class="h-5 w-5 text-blue-600 rounded">
+                                    <label for="has_garage" class="ml-2 text-gray-700">
+                                        <i class="fas fa-car mr-1"></i> Has Garage
+                                    </label>
+                                </div>
+                                <div class="flex items-center">
+                                    <input type="checkbox" id="has_garden" name="has_garden" value="1" checked
+                                           class="h-5 w-5 text-blue-600 rounded">
+                                    <label for="has_garden" class="ml-2 text-gray-700">
+                                        <i class="fas fa-tree mr-1"></i> Has Garden
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Submit Button -->
+                    <div class="pt-4">
+                        <button type="submit" id="predictBtn"
+                                class="w-full bg-gradient-to-r from-blue-600 to-indigo-700 text-white font-semibold py-4 px-6 rounded-lg hover:from-blue-700 hover:to-indigo-800 transition-all duration-300 shadow-lg hover:shadow-xl">
+                            <i class="fas fa-calculator mr-2"></i> Predict House Price
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Quick Tips -->
+                <div class="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-100">
+                    <h3 class="font-semibold text-blue-800 mb-2">
+                        <i class="fas fa-lightbulb mr-2"></i> Quick Tips
+                    </h3>
+                    <ul class="text-sm text-blue-700 space-y-1">
+                        <li>• Location score significantly affects price prediction</li>
+                        <li>• Newer houses generally have higher values</li>
+                        <li>• Garage and garden add premium to the price</li>
+                    </ul>
+                </div>
+            </div>
+
+            <!-- Results Panel -->
+            <div class="bg-white rounded-2xl shadow-xl p-6">
+                <h2 class="text-2xl font-semibold text-gray-800 mb-6">
+                    <i class="fas fa-chart-line text-green-500 mr-2"></i> Prediction Results
+                </h2>
+                
+                <div id="resultsContainer" class="hidden">
+                    <!-- Price Display -->
+                    <div class="text-center mb-8 p-6 bg-gradient-to-r from-green-50 to-emerald-50 rounded-xl border border-green-100">
+                        <div class="text-gray-600 mb-2">
+                            <i class="fas fa-tag mr-2"></i> Predicted Market Price
+                        </div>
+                        <div id="predictedPrice" class="text-5xl font-bold text-green-700 mb-2">
+                            $0
+                        </div>
+                        <div class="text-gray-500 text-sm">
+                            Based on current market trends and property features
+                        </div>
+                    </div>
+
+                    <!-- Features Used -->
+                    <div class="mb-8">
+                        <h3 class="font-semibold text-gray-700 mb-4">
+                            <i class="fas fa-list-ul text-blue-500 mr-2"></i> Features Used
+                        </h3>
+                        <div id="featuresList" class="grid grid-cols-2 gap-3">
+                            <!-- Features will be populated here -->
+                        </div>
+                    </div>
+
+                    <!-- Model Info -->
+                    <div class="bg-gray-50 rounded-lg p-4 border border-gray-200">
+                        <h3 class="font-semibold text-gray-700 mb-3">
+                            <i class="fas fa-brain text-purple-500 mr-2"></i> Model Information
+                        </h3>
+                        <div class="text-sm text-gray-600 space-y-1">
+                            <div><span class="font-medium">Algorithm:</span> Random Forest Regressor</div>
+                            <div><span class="font-medium">Training Samples:</span> 1,000 property records</div>
+                            <div><span class="font-medium">Features:</span> 7 property characteristics</div>
+                            <div><span class="font-medium">Accuracy:</span> ~95% (R² score)</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Initial State / Loading / Error -->
+                <div id="initialState" class="text-center py-12">
+                    <div class="text-gray-400 mb-4">
+                        <i class="fas fa-home text-5xl"></i>
+                    </div>
+                    <h3 class="text-xl font-medium text-gray-600 mb-2">
+                        No Prediction Yet
+                    </h3>
+                    <p class="text-gray-500 max-w-md mx-auto">
+                        Fill in the property details on the left and click "Predict House Price" 
+                        to see the estimated market value.
+                    </p>
+                </div>
+
+                <div id="loadingState" class="hidden text-center py-12">
+                    <div class="inline-block animate-spin rounded-full h-12 w-12 border-t-2 border-b-2 border-blue-600 mb-4"></div>
+                    <h3 class="text-xl font-medium text-gray-600 mb-2">
+                        Analyzing Property Features...
+                    </h3>
+                    <p class="text-gray-500">Please wait while we calculate the prediction</p>
+                </div>
+
+                <div id="errorState" class="hidden text-center py-8 p-6 bg-red-50 rounded-lg border border-red-200">
+                    <div class="text-red-500 text-4xl mb-4">
+                        <i class="fas fa-exclamation-triangle"></i>
+                    </div>
+                    <h3 class="text-xl font-medium text-red-700 mb-2" id="errorTitle">
+                        Prediction Error
+                    </h3>
+                    <p class="text-red-600" id="errorMessage">
+                        Error details will appear here
+                    </p>
+                    <button onclick="resetForm()" 
+                            class="mt-4 px-6 py-2 bg-red-600 text-white rounded-lg hover:bg-red-700 transition">
+                        <i class="fas fa-redo mr-2"></i> Try Again
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="mt-12 text-center text-gray-500 text-sm">
+            <p>
+                <i class="fas fa-code mr-1"></i> 
+                Machine Learning Model • House Price Prediction • 
+                <i class="fas fa-server ml-2 mr-1"></i> FastAPI Backend
+            </p>
+            <p class="mt-1">This is a demonstration model trained on synthetic data</p>
+        </div>
+    </div>
+
+    <script>
+        // Update location score display
+        const scoreSlider = document.getElementById('location_score');
+        const scoreValue = document.getElementById('scoreValue');
+        
+        scoreSlider.addEventListener('input', function() {
+            scoreValue.textContent = this.value;
+        });
+
+        // Form submission
+        document.getElementById('predictionForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+            
+            // Show loading, hide other states
+            document.getElementById('initialState').classList.add('hidden');
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('resultsContainer').classList.add('hidden');
+            
+            // Prepare data
+            const formData = {
+                area_sqft: parseInt(document.getElementById('area_sqft').value),
+                bedrooms: parseInt(document.getElementById('bedrooms').value),
+                bathrooms: parseInt(document.getElementById('bathrooms').value),
+                year_built: parseInt(document.getElementById('year_built').value),
+                location_score: parseFloat(document.getElementById('location_score').value),
+                has_garage: document.getElementById('has_garage').checked ? 1 : 0,
+                has_garden: document.getElementById('has_garden').checked ? 1 : 0
+            };
+            
+            try {
+                // Make API request
+                const response = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+                
+                if (!response.ok) {
+                    const error = await response.json();
+                    throw new Error(error.detail || `HTTP error! status: ${response.status}`);
+                }
+                
+                const result = await response.json();
+                
+                // Hide loading, show results
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('resultsContainer').classList.remove('hidden');
+                
+                // Display predicted price
+                document.getElementById('predictedPrice').textContent = result.price_formatted;
+                
+                // Display features used
+                const featuresList = document.getElementById('featuresList');
+                featuresList.innerHTML = '';
+                
+                result.features_used.forEach(feature => {
+                    const featureDiv = document.createElement('div');
+                    featureDiv.className = 'bg-gray-50 p-3 rounded-lg border border-gray-200';
+                    featureDiv.innerHTML = `
+                        <div class="font-medium text-gray-700 text-sm">${feature.feature.replace('_', ' ').toUpperCase()}</div>
+                        <div class="text-gray-900 font-semibold">${feature.value}</div>
+                    `;
+                    featuresList.appendChild(featureDiv);
+                });
+                
+            } catch (error) {
+                // Show error state
+                document.getElementById('loadingState').classList.add('hidden');
+                document.getElementById('errorState').classList.remove('hidden');
+                document.getElementById('errorMessage').textContent = 
+                    error.message || 'Could not connect to the prediction server. Make sure the backend is running on port 8000.';
+                
+                console.error('Prediction error:', error);
+            }
+        });
+
+        function resetForm() {
+            document.getElementById('errorState').classList.add('hidden');
+            document.getElementById('initialState').classList.remove('hidden');
+        }
+
+        // Test API connection on load
+        window.addEventListener('load', async () => {
+            try {
+                const response = await fetch('http://localhost:8000/health');
+                if (response.ok) {
+                    console.log('✅ Backend API is connected');
+                }
+            } catch (error) {
+                console.warn('⚠️ Backend API is not available. Please start the server.');
+            }
+        });
+    </script>
+</body>
+</html>
